@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#e6f2ff">
+<title>Физика · Экзамен-тренажёр · 1 курс</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚛️</text></svg>">
+<style>
+:root{--bg:#e6f2ff;--paper:#f4f9ff;--ink:#0e2a4a;--ink2:#3a5878;--accent:#1e6fb8;--accent-d:#0e4a8c;--accent-l:#cfe1f5;--line:#bfd6ee;--ok:#2f7a3e;--bad:#b3402e;--info:#3a5878;--disp:Georgia,'Times New Roman',serif;--body:'Segoe UI',Tahoma,Verdana,sans-serif;--mono:Consolas,'Courier New',monospace}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.55;min-height:100vh;overflow-x:hidden}
+::selection{background:var(--accent);color:#fff}
+button{font-family:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:4px}
+.no-select{user-select:none;-webkit-user-select:none}
+.no-drag img,.no-drag svg{pointer-events:none;user-select:none;-webkit-user-drag:none}
+.plot-container{position:relative;display:inline-block;width:100%;max-width:470px;margin:0 auto .4rem}
+.plot-overlay{position:absolute;inset:0;z-index:2;cursor:default}
+.bg-grid{position:fixed;inset:0;z-index:-3;pointer-events:none;background-image:linear-gradient(rgba(30,111,184,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(30,111,184,.08) 1px,transparent 1px),linear-gradient(rgba(30,111,184,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(30,111,184,.14) 1px,transparent 1px);background-size:28px 28px,28px 28px,140px 140px,140px 140px}
+.bg-glow{position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(700px 420px at 8% -5%,rgba(30,111,184,.18),transparent 65%),radial-gradient(640px 480px at 100% 110%,rgba(30,111,184,.12),transparent 60%)}
+.bg-formulas span{position:fixed;z-index:-1;font-family:var(--disp);font-style:italic;color:rgba(14,74,140,.14);white-space:nowrap;user-select:none;pointer-events:none;animation:drift var(--d,16s) ease-in-out var(--dl,0s) infinite alternate}
+@keyframes drift{from{transform:translateY(0) rotate(var(--r,0deg))}to{transform:translateY(-22px) rotate(var(--r,0deg))}}
+header.top{background:#0e2a4a;color:#e6f2ff;display:flex;align-items:center;gap:.9rem;padding:.6rem 1.2rem;border-bottom:3px solid var(--accent);flex-wrap:wrap}
+.brand b{font-family:var(--disp);font-size:1.25rem;letter-spacing:.04em;display:block;line-height:1.1}
+.brand small{opacity:.85;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:1rem;font-size:.85rem}
+.top-right .clock{font-family:var(--mono);font-size:1.05rem;color:#cfe1f5;letter-spacing:.06em}
+.stripe{height:9px;background:repeating-linear-gradient(-45deg,var(--accent) 0 12px,#0e2a4a 12px 24px);opacity:.9}
+.atom .orb{animation:spin var(--sp,22s) linear infinite;transform-origin:26px 26px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.atom .core{animation:pulse 2.6s ease-in-out infinite;transform-origin:26px 26px}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.25)}}
+main{max-width:1180px;margin:0 auto;padding:1.6rem 1.1rem 4rem}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .5s cubic-bezier(.2,.7,.3,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.card{background:var(--paper);border:2px solid var(--ink);border-radius:12px;box-shadow:7px 7px 0 rgba(14,42,74,.12)}
+.kicker{font-size:.78rem;font-weight:700;letter-spacing:.22em;text-transform:uppercase;color:var(--accent-d)}
+h1.big{font-family:var(--disp);font-size:clamp(2rem,4.6vw,3.3rem);line-height:1.08;margin:.4rem 0 .8rem}
+h1.big em{font-style:normal;background:linear-gradient(transparent 62%,var(--accent-l) 62%);padding:0 .1em}
+h2.sec{font-family:var(--disp);font-size:1.45rem;margin-bottom:.8rem}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;background:var(--accent);color:#fff;border:2px solid var(--ink);border-radius:9px;padding:.68rem 1.25rem;font-weight:700;font-size:.98rem;box-shadow:3px 3px 0 var(--ink);transition:transform .14s,box-shadow .14s,background .14s;text-decoration:none}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink);background:#2a7ec9}
+.btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn.ghost:hover{background:var(--accent-l)}
+.btn.warn{background:#c9503d;color:#fff}
+.btn.warn:hover{background:#d65b46}
+.btn.small{padding:.42rem .8rem;font-size:.85rem;box-shadow:2px 2px 0 var(--ink)}
+.btn.icon-btn{padding:.4rem .6rem;font-size:1.1rem;line-height:1;min-width:38px}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.login-grid{display:grid;grid-template-columns:1.12fr .92fr;gap:1.8rem;align-items:start}
+.rules{margin-top:1.2rem;border-top:2px dashed var(--line)}
+.rule{display:flex;gap:.85rem;align-items:flex-start;padding:.62rem 0;border-bottom:1.5px dashed var(--line);transition:transform .15s}
+.rule:hover{transform:translateX(5px)}
+.rule .ico{flex:none;width:38px;height:38px;border:2px solid var(--ink);border-radius:50%;display:grid;place-items:center;background:var(--accent-l);font-size:1.05rem}
+.rule b{display:block}.rule small{color:var(--ink2)}
+#attempts-info{margin-top:1.1rem;padding:.7rem .9rem;border:2px solid var(--accent);border-radius:9px;background:#edf5ff;font-size:.92rem}
+#history-box{margin-top:.9rem;font-size:.88rem}
+#history-box .hrow{display:flex;justify-content:space-between;gap:.6rem;border-bottom:1px dotted var(--line);padding:.3rem 0;color:var(--ink2)}
+.login-card{padding:0;overflow:hidden;transform:rotate(.35deg)}
+.login-card .lc-head{background:var(--ink);color:#cfe1f5;padding:.7rem 1.1rem;font-weight:700;letter-spacing:.18em;text-transform:uppercase;font-size:.82rem;display:flex;justify-content:space-between}
+.login-card .lc-body{padding:1.3rem 1.4rem 1.5rem}
+.field{margin-bottom:1.05rem}
+.field label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2);margin-bottom:.35rem}
+.inp{width:100%;padding:.7rem .85rem;border:2px solid var(--ink);border-radius:9px;background:#fff;font-size:1rem;font-family:inherit;transition:border-color .15s,box-shadow .15s}
+.inp:focus{outline:none;border-color:var(--accent-d);box-shadow:0 0 0 4px rgba(30,111,184,.22)}
+.inp.err{border-color:var(--bad);animation:shake .35s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.f-err{display:none;color:var(--bad);font-size:.8rem;margin-top:.3rem;font-weight:600}
+.f-err.show{display:block}
+.chk{display:flex;gap:.6rem;align-items:flex-start;font-size:.9rem;cursor:pointer;user-select:none}
+.chk input{width:19px;height:19px;accent-color:var(--accent-d);margin-top:2px;flex:none}
+.login-foot{margin-top:1.1rem;font-size:.78rem;color:var(--ink2)}
+.test-topbar{position:sticky;top:10px;z-index:6;display:flex;align-items:center;gap:1rem;flex-wrap:wrap;padding:.7rem 1rem;margin-bottom:1.1rem}
+.stamp{display:inline-block;border:2.5px solid var(--accent-d);color:var(--accent-d);padding:.32rem .75rem;border-radius:7px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:.8rem;transform:rotate(-2.5deg);background:#edf5ff;white-space:nowrap}
+#user-line{font-size:.85rem;color:var(--ink2);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.timer-wrap{margin-left:auto;display:flex;align-items:center;gap:.65rem}
+.timer-box{position:relative;width:52px;height:52px}
+.timer-box svg{transform:rotate(-90deg)}
+.timer-box .t-txt{position:absolute;inset:0;display:grid;place-items:center;font-family:var(--mono);font-weight:700;font-size:.72rem}
+#ring-fg{transition:stroke-dashoffset .9s linear,stroke .4s}
+.timer-box.danger #ring-fg{stroke:var(--bad)}
+.timer-box.danger{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+.test-grid{display:grid;grid-template-columns:1fr 276px;gap:1.2rem;align-items:start}
+.task-card{padding:1.4rem 1.5rem 1.2rem;animation:fadeUp .35s ease}
+.tc-head{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;border-bottom:2px solid var(--line);padding-bottom:.8rem;margin-bottom:1rem}
+.tc-num{font-family:var(--disp);font-size:2.1rem;font-weight:700;line-height:1;color:var(--accent-d);min-width:52px}
+.badge{font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;border:1.6px solid;border-radius:99px;padding:.22rem .7rem}
+.t-theory{color:#0e4a8c;background:#dfeaf6;border-color:#5c8bb8}
+.t-test{color:#23566b;background:#dfecf5;border-color:#5c93a8}
+.t-calc{color:#0e4a8c;background:#cfe1f5;border-color:#1e6fb8}
+.t-match{color:#2a6b8e;background:#d5ecf3;border-color:#4a94b8}
+.t-graph{color:#3a5878;background:#dfeaf6;border-color:#6a8bb0}
+.t-pract{color:#0e4a8c;background:#cfe1f5;border-color:#2a7ec9}
+.tc-topic{margin-left:auto;font-size:.75rem;color:var(--ink2);border:1.4px dashed var(--line);border-radius:99px;padding:.2rem .7rem}
+.tc-q{font-size:1.1rem;margin-bottom:1rem}
+.tc-q b{color:var(--accent-d)}
+.opts{display:grid;gap:.55rem}
+.opt{display:flex;gap:.75rem;align-items:flex-start;border:2px solid var(--line);border-radius:10px;padding:.68rem .85rem;cursor:pointer;background:#fff;transition:transform .15s,border-color .15s,background .15s}
+.opt:hover{border-color:var(--accent);transform:translateX(4px)}
+.opt.sel{border-color:var(--accent-d);background:var(--accent-l)}
+.opt .ltr{flex:none;width:26px;height:26px;border:1.7px solid var(--ink);border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:.85rem;background:var(--accent-l)}
+.opt.sel .ltr{background:var(--accent);color:#fff}
+.num-row{display:flex;align-items:center;gap:.6rem;font-size:1.05rem}
+.num-inp{width:190px;padding:.65rem .8rem;border:2px solid var(--ink);border-radius:9px;font-size:1.1rem;font-family:var(--mono);background:#fff}
+.num-inp:focus{outline:none;border-color:var(--accent-d);box-shadow:0 0 0 4px rgba(30,111,184,.22)}
+.mrow{display:grid;grid-template-columns:1.05fr 1fr;gap:.7rem;align-items:center;margin-bottom:.6rem}
+.mleft{border:1.7px solid var(--ink);background:var(--accent-l);border-radius:8px;padding:.55rem .7rem;font-size:.92rem;font-weight:600}
+.msel{width:100%;padding:.55rem .5rem;border:2px solid var(--ink);border-radius:8px;background:#fff;font-size:.92rem;cursor:pointer}
+.tc-foot{display:flex;align-items:center;gap:.7rem;margin-top:1.4rem;padding-top:1rem;border-top:2px solid var(--line)}
+#answered-mark{font-size:.82rem;color:var(--ok);font-weight:700;opacity:0;transition:opacity .3s}
+#answered-mark.show{opacity:1}
+.plot{width:100%;border:1.7px solid var(--ink);border-radius:9px;background:#fff;display:block}
+.plot .gl{stroke:#cfe1f5;stroke-width:1}
+.plot .ax{stroke:#0e2a4a;stroke-width:1.7}
+.plot .ln{fill:none;stroke:#1e6fb8;stroke-width:3;stroke-linejoin:round;stroke-linecap:round}
+.plot .pt{fill:#0e2a4a}
+.plot .tl{font-family:'Segoe UI',Verdana,sans-serif;font-size:11px;fill:#3a5878}
+.plot .axl{font-family:'Segoe UI',Verdana,sans-serif;font-size:13px;font-weight:700;fill:#0e2a4a}
+.test-side{position:sticky;top:96px;display:grid;gap:1rem}
+.nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:.45rem;padding:1rem}
+.chip{aspect-ratio:1;border:2px solid var(--ink);border-radius:8px;display:grid;place-items:center;font-weight:700;background:#fff;cursor:pointer;transition:transform .13s,background .13s;font-size:.9rem}
+.chip:hover{transform:translateY(-3px);background:var(--accent-l)}
+.chip.done{background:var(--accent);color:#fff}
+.chip.cur{background:var(--accent-l);outline:3px solid var(--ink);outline-offset:1px}
+.side-card{padding:.9rem 1rem;font-size:.84rem}
+.legend i{display:inline-block;width:13px;height:13px;border:1.6px solid var(--ink);border-radius:4px;margin-right:.35rem;vertical-align:-2px}
+.legend .l1 i{background:#fff}.legend .l2 i{background:var(--accent)}.legend .l3 i{background:var(--accent-l);outline:2px solid var(--ink);outline-offset:-1px}
+.sbar{height:14px;background:#dfeaf6;border:1.6px solid var(--ink);border-radius:99px;overflow:hidden;margin-top:.5rem}
+.sfill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent-d));width:0;transition:width 1s ease}
+.res-grid{display:grid;grid-template-columns:1fr 1.2fr;gap:1.2rem;margin-bottom:1.2rem}
+.score-card{padding:1.6rem;display:flex;flex-direction:column;align-items:center;gap:.6rem;text-align:center}
+.score-big{font-family:var(--disp);font-size:clamp(3.6rem,9vw,5.4rem);line-height:1;font-weight:700;color:var(--accent-d)}
+.score-big small{font-size:.4em;color:var(--accent)}
+.grade-stamp{font-family:var(--disp);border:4px double currentColor;border-radius:8px;padding:.35rem 1.1rem;transform:rotate(-5deg);text-transform:uppercase;letter-spacing:.14em;font-weight:700;font-size:1.05rem;margin-top:.4rem}
+.g-exc{color:var(--ok)}.g-good{color:var(--accent-d)}.g-pass{color:var(--info)}.g-fail{color:var(--bad)}
+.meta-card{padding:1.3rem 1.4rem}
+.meta-row{display:flex;gap:.6rem;padding:.42rem 0;border-bottom:1px dotted var(--line);font-size:.93rem}
+.meta-row b{min-width:190px;color:var(--ink2);font-weight:600}
+.stat-row{display:grid;grid-template-columns:170px 1fr 64px;gap:.8rem;align-items:center;padding:.45rem 0;font-size:.9rem}
+.stat-row .cnt{text-align:right;font-family:var(--mono);font-weight:700}
+.reco{padding:1.2rem 1.4rem;border-left:8px solid var(--accent);margin-bottom:1.2rem}
+.reco li{margin:.4rem 0 .4rem 1.2rem}
+.rev{padding:1.2rem 1.4rem;margin-bottom:1rem;border-left:8px solid var(--bad)}
+.rev-head{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap;margin-bottom:.7rem}
+.rev-q{margin:.5rem 0}
+.ans-chip{display:inline-block;border:1.7px solid;border-radius:99px;padding:.2rem .8rem;font-size:.85rem;font-weight:700;margin:.25rem .4rem .25rem 0}
+.ans-bad{background:#f6ddd7;border-color:var(--bad);color:#8e2e20}
+.ans-ok{background:#e1eddc;border-color:var(--ok);color:#2e5b2b}
+.solution{background:#edf5ff;border:2px dashed var(--accent);border-radius:9px;padding:.85rem 1rem;margin-top:.7rem;font-size:.94rem}
+.solution b.sol-l{color:var(--accent-d)}
+.ok-line{padding:.9rem 1.2rem;border:2px solid var(--ok);border-radius:10px;background:#edf5e8;color:#2e5b2b;font-weight:600;margin-bottom:1rem}
+.res-actions{display:flex;gap:.8rem;flex-wrap:wrap;margin-top:1.4rem}
+#toasts{position:fixed;top:14px;right:14px;z-index:60;display:grid;gap:.55rem;max-width:340px}
+.toast{display:flex;gap:.6rem;align-items:flex-start;background:#0e2a4a;color:#e6f2ff;border-radius:10px;padding:.7rem .9rem;font-size:.88rem;border-left:6px solid var(--info);box-shadow:0 8px 24px rgba(14,42,74,.35);opacity:0;transform:translateX(30px);transition:all .3s cubic-bezier(.2,.7,.3,1)}
+.toast.in{opacity:1;transform:none}
+.toast.out{opacity:0;transform:translateX(30px)}
+.toast.t-success{border-color:#7fbf6f}.toast.t-warn{border-color:var(--accent)}.toast.t-error{border-color:#e26a55}
+#tooltip{position:fixed;z-index:70;background:var(--ink);color:#e6f2ff;padding:.45rem .75rem;border-radius:7px;font-size:.78rem;max-width:250px;pointer-events:none;opacity:0;transition:opacity .15s;border:1px solid var(--accent);box-shadow:0 6px 18px rgba(14,42,74,.35)}
+#modal-root .m-overlay{position:fixed;inset:0;background:rgba(14,42,74,.55);z-index:50;display:grid;place-items:center;animation:fadeUp .25s}
+.m-card{background:var(--paper);border:2px solid var(--ink);border-radius:12px;max-width:460px;width:92%;padding:1.5rem;box-shadow:8px 8px 0 rgba(14,42,74,.3)}
+.m-card h3{font-family:var(--disp);margin-bottom:.6rem;font-size:1.25rem}
+.m-actions{display:flex;gap:.7rem;justify-content:flex-end;margin-top:1.2rem;flex-wrap:wrap}
+footer{max-width:1180px;margin:0 auto;padding:1.2rem 1.1rem 2.4rem;font-size:.78rem;color:var(--ink2);display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+footer .svc{background:none;border:none;color:var(--ink2);text-decoration:underline dotted;cursor:pointer;font-size:.78rem}
+footer .svc:hover{color:var(--accent-d)}
+@media(max-width:940px){.login-grid,.test-grid,.res-grid{grid-template-columns:1fr}.test-side{position:static}.tc-topic{margin-left:0}.stat-row{grid-template-columns:120px 1fr 56px}.meta-row b{min-width:140px}}
+@media(max-width:560px){.mrow{grid-template-columns:1fr}.tc-foot{flex-wrap:wrap}.top-right{width:100%;justify-content:space-between;margin-left:0}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media print{body{background:#fff}.bg-grid,.bg-glow,.bg-formulas,header.top,.stripe,#toasts,#tooltip,#modal-root,.no-print,.res-actions,footer,#screen-login,#screen-test{display:none!important}.screen{display:none!important}#screen-results{display:block!important}main{max-width:100%;padding:0}.card{box-shadow:none;border:1.3pt solid #444;break-inside:avoid}.rev{break-inside:avoid}}
+</style>
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="bg-glow" aria-hidden="true"></div>
+<div class="bg-formulas" aria-hidden="true">
+<span style="top:12%;left:4%;--d:15s;--r:-4deg;font-size:2rem">F = ma</span>
+<span style="top:30%;left:78%;--d:19s;--dl:-4s;--r:3deg;font-size:1.7rem">E = mv²/2</span>
+<span style="top:58%;left:6%;--d:17s;--dl:-8s;--r:2deg;font-size:1.6rem">pV = νRT</span>
+<span style="top:74%;left:70%;--d:21s;--dl:-2s;--r:-3deg;font-size:1.9rem">I = U/R</span>
+<span style="top:86%;left:26%;--d:18s;--dl:-11s;--r:1.5deg;font-size:1.5rem">T = 2π√(l/g)</span>
+<span style="top:8%;left:52%;--d:23s;--dl:-6s;--r:-2deg;font-size:1.4rem">λ = v·T</span>
+<span style="top:44%;left:44%;--d:16s;--dl:-9s;--r:2.5deg;font-size:1.5rem">Q = cmΔt</span>
+<span style="top:66%;left:88%;--d:14s;--dl:-3s;--r:-1deg;font-size:1.4rem">A = Fs</span>
+</div>
+<header class="top">
+<svg class="atom" width="52" height="52" viewBox="0 0 52 52" aria-hidden="true"><g class="orb" style="--sp:16s"><ellipse cx="26" cy="26" rx="22" ry="9" fill="none" stroke="#1e6fb8" stroke-width="1.6"/><circle cx="48" cy="26" r="2.6" fill="#cfe1f5"/></g><g class="orb" style="--sp:22s"><ellipse cx="26" cy="26" rx="22" ry="9" fill="none" stroke="#1e6fb8" stroke-width="1.6" transform="rotate(60 26 26)"/><circle cx="15" cy="7" r="2.6" fill="#cfe1f5"/></g><g class="orb" style="--sp:28s"><ellipse cx="26" cy="26" rx="22" ry="9" fill="none" stroke="#1e6fb8" stroke-width="1.6" transform="rotate(120 26 26)"/><circle cx="15" cy="45" r="2.6" fill="#cfe1f5"/></g><circle class="core" cx="26" cy="26" r="5" fill="#1e6fb8"/></svg>
+<div class="brand"><b>ФИЗ·ТРЕНАЖЁР</b><small>1 курс · Итоговая аттестация за 1 семестр</small></div>
+<div class="top-right"><span id="today"></span><span class="clock" id="clock" data-tip="Текущее время">--:--:--</span></div>
+</header>
+<div class="stripe" aria-hidden="true"></div>
+<main>
+<section class="screen active" id="screen-login">
+<div class="login-grid">
+<div>
+<div class="kicker">Экзаменационный тренажёр · семестр I</div>
+<h1 class="big">Подготовка к экзамену <em>по физике</em></h1>
+<p style="max-width:56ch;color:var(--ink2)">Система автоматически генерирует уникальный вариант из банка заданий: механика, молекулярная физика, термодинамика, электричество, колебания и оптика. Сразу после завершения — результат, разбор ошибок и рекомендации.</p>
+<div class="rules">
+<div class="rule"><span class="ico">📝</span><div><b>30 заданий шести типов</b><small>теория · расчёты · соответствие · графики · практика · тесты</small></div></div>
+<div class="rule"><span class="ico">⏱️</span><div><b>30 минут на вариант</b><small>по истечении времени работа сдаётся автоматически</small></div></div>
+<div class="rule"><span class="ico">🔁</span><div><b>Не более 2 попыток</b><small>попытки привязаны к вашим ФИО и коду специальности</small></div></div>
+<div class="rule"><span class="ico">📊</span><div><b>Мгновенная проверка</b><small>оценка по критериям, статистика по типам, подробные решения ошибок</small></div></div>
+</div>
+<div id="attempts-info">Заполните ФИО и код специальности/профессии (например, <b>С-26</b>) — система проверит ваши попытки.</div>
+<div id="history-box"></div>
+</div>
+<form class="card login-card" id="login-form" novalidate autocomplete="off">
+<div class="lc-head"><span>Допуск к тестированию</span><span>Ф-1К/2026</span></div>
+<div class="lc-body">
+<div class="field"><label for="f-fio">Фамилия, имя, отчество</label><input class="inp" id="f-fio" type="text" placeholder="Иванов Иван Иванович" autocomplete="name" data-tip="Введите полностью — по ФИО и коду специальности система узнаёт вас при повторном входе."><div class="f-err" id="err-fio"></div></div>
+<div class="field"><label for="f-spec">Специальность / профессия</label><input class="inp" id="f-spec" type="text" placeholder="С-26" maxlength="8" autocomplete="off" spellcheck="false" data-tip="Код группы: 1–3 буквы, дефис, 1–3 цифры. Например: С-26, ИС-26, М-1. Регистр не важен."><div class="f-err" id="err-spec"></div></div>
+<div class="field"><label class="chk"><input type="checkbox" id="f-agree"><span>Я понимаю, что мне доступно <b>не более двух попыток</b>, и результат будет сохранён в журнале группы.</span></label><div class="f-err" id="err-agree"></div></div>
+<button class="btn" id="btn-start" type="submit" style="width:100%;font-size:1.05rem;padding:.85rem">Начать тестирование →</button>
+<div class="login-foot">🔒 Данные хранятся только локально в этом браузере и защищены от подделки контрольной суммой.</div>
+</div>
+</form>
+</div>
+</section>
+<section class="screen" id="screen-test">
+<div class="card test-topbar no-select">
+<span class="stamp" id="variant-badge" data-tip="Вариант сгенерирован автоматически из банка заданий">ВАРИАНТ № —</span>
+<span id="user-line"></span>
+<span id="progress-text" style="font-weight:700"></span>
+<div class="timer-wrap">
+<div class="timer-box" id="timer-box" data-tip="Оставшееся время. При 00:00 работа сдаётся автоматически."><svg width="52" height="52" viewBox="0 0 44 44"><circle cx="22" cy="22" r="17" fill="none" stroke="#cfe1f5" stroke-width="5"/><circle id="ring-fg" cx="22" cy="22" r="17" fill="none" stroke="#1e6fb8" stroke-width="5" stroke-linecap="round"/></svg><span class="t-txt" id="timer-text">30:00</span></div>
+<button class="btn small icon-btn ghost no-print" id="btn-fullscreen" title="Полноэкранный режим" data-tip="Развернуть тест на весь экран">⛶</button>
+<button class="btn small ghost no-print" id="btn-reset" data-tip="Сбросить ответы и пересобрать задания текущего захода">↺</button>
+<button class="btn small warn no-print" id="btn-finish">Завершить ✓</button>
+</div>
+</div>
+<div class="test-grid no-select no-drag" oncontextmenu="return false;">
+<article class="card task-card" id="task-card"></article>
+<aside class="test-side no-print">
+<div class="card nav-grid" id="nav-grid" aria-label="Навигация по заданиям"></div>
+<div class="card side-card legend"><span class="l1"><i></i>нет ответа</span> &nbsp; <span class="l2"><i></i>отвечено</span> &nbsp; <span class="l3"><i></i>текущее</span><div class="sbar" data-tip="Доля заданий с данным ответом"><div class="sfill" id="side-fill"></div></div><div id="side-text" style="margin-top:.4rem;color:var(--ink2)"></div></div>
+<button class="btn warn" id="btn-finish-side">Завершить и проверить</button>
+</aside>
+</div>
+</section>
+<section class="screen" id="screen-results">
+<div id="res-content"></div>
+<div class="res-actions no-print">
+<button class="btn" id="btn-print">🖨 Печать результатов</button>
+<button class="btn ghost" id="btn-pdf" data-tip="Откроется диалог печати — выберите «Сохранить как PDF»">⤓ Экспорт в PDF</button>
+<button class="btn ghost" id="btn-home">← На главную</button>
+</div>
+</section>
+</main>
+<footer><span>Локальный тренажёр · данные хранятся только в этом браузере · кафедра физики, 2026</span><button class="svc no-print" id="btn-service">Сервисный доступ</button></footer>
+<div id="toasts" aria-live="polite"></div>
+<div id="tooltip" role="tooltip"></div>
+<div id="modal-root"></div>
+<noscript><div style="padding:2rem;text-align:center;font-weight:700">Для работы тренажёра включите JavaScript.</div></noscript>
+<script>
+/* ================================================================
+   1. ВСТРОЕННАЯ ОБЛЕГЧЁННАЯ РЕАЛИЗАЦИЯ jQuery API (без CDN)
+   ================================================================ */
+(function(){
+  class JQ{
+    constructor(sel,ctx){
+      let n=[];
+      if(!sel){n=[];}
+      else if(sel instanceof JQ){return sel;}
+      else if(typeof sel==='function'){
+        if(document.readyState!=='loading')sel();else document.addEventListener('DOMContentLoaded',sel);
+        this.length=0;return;
+      }else if(typeof sel==='string'){
+        const s=sel.trim();
+        if(s[0]==='<'){const t=document.createElement('template');t.innerHTML=s;n=Array.from(t.content.children);}
+        else{const root=ctx?(ctx instanceof JQ?ctx[0]:ctx):document;n=Array.from(root.querySelectorAll(s));}
+      }else if(sel.nodeType||sel===window){n=[sel];}
+      else if(Array.isArray(sel)){n=sel;}
+      else if(sel.length!==undefined){n=Array.from(sel);}
+      for(let i=0;i<n.length;i++)this[i]=n[i];
+      this.length=n.length;
+    }
+    each(fn){for(let i=0;i<this.length;i++)fn.call(this[i],i,this[i]);return this;}
+    eq(i){const el=this[i<0?this.length+i:i];return new JQ(el?[el]:[]);}
+    find(s){let o=[];this.each((i,el)=>o.push(...el.querySelectorAll(s)));return new JQ(o);}
+    closest(s){let o=[];this.each((i,el)=>{const c=el.closest(s);if(c)o.push(c);});return new JQ(o);}
+    on(ev,a,b){const evs=ev.split(' ');
+      this.each((i,el)=>evs.forEach(e=>{
+        if(typeof a==='function'){el.addEventListener(e,a);}
+        else{el.addEventListener(e,function h(evt){const t=evt.target.closest(a);if(t&&el.contains(t))b.call(t,evt);});}
+      }));return this;}
+    val(v){if(v===undefined){const el=this[0];return el?(el.value!==undefined?el.value:el.textContent):'';}return this.each((i,el)=>{el.value=v;});}
+    text(v){if(v===undefined)return this[0]?this[0].textContent:'';return this.each((i,el)=>el.textContent=v);}
+    html(v){if(v===undefined)return this[0]?this[0].innerHTML:'';return this.each((i,el)=>el.innerHTML=v);}
+    attr(k,v){if(v===undefined)return this[0]?this[0].getAttribute(k):null;return this.each((i,el)=>el.setAttribute(k,v));}
+    css(k,v){if(v===undefined)return this[0]?getComputedStyle(this[0])[k]:'';return this.each((i,el)=>el.style[k]=v);}
+    addClass(c){return this.each((i,el)=>el.classList.add(...c.split(' ')));}
+    removeClass(c){return this.each((i,el)=>el.classList.remove(...c.split(' ')));}
+    hasClass(c){return this[0]?this[0].classList.contains(c):false;}
+    append(x){return this.each((i,el)=>{if(typeof x==='string')el.insertAdjacentHTML('beforeend',x);else if(x instanceof JQ)x.each((j,n)=>el.appendChild(n));else el.appendChild(x);});}
+    empty(){return this.each((i,el)=>el.innerHTML='');}
+    remove(){return this.each((i,el)=>el.parentNode&&el.parentNode.removeChild(el));}
+    prop(k,v){if(v===undefined)return this[0]?this[0][k]:undefined;return this.each((i,el)=>{el[k]=v;});}
+    focus(){if(this[0])this[0].focus();return this;}
+  }
+  window.$=window.jQuery=(s,c)=>new JQ(s,c);
+  window.$.fn=JQ.prototype;
+})();
+
+/* ================================================================
+   2. БЕЗОПАСНОСТЬ: SHA-256, ШИФРОВАНИЕ, ХРАНИЛИЩЕ
+   ================================================================ */
+const SALT='PHYS-EXAM-1K-2026-BLUE-SALT-7';
+function sha256(ascii){
+  function rr(v,a){return(v>>>a)|(v<<(32-a));}
+  const pow=Math.pow,max=pow(2,32);let result='',words=[],bitLen=ascii.length*8;
+  let hash=[],k=[],pc=0,comp={};
+  for(let cand=2;pc<64;cand++){if(!comp[cand]){for(let i=0;i<313;i+=cand)comp[i]=cand;hash[pc]=(pow(cand,.5)*max)|0;k[pc++]=(pow(cand,1/3)*max)|0;}}
+  ascii+='\x80';while(ascii.length%64-56)ascii+='\x00';
+  for(let i=0;i<ascii.length;i++){const j=ascii.charCodeAt(i);if(j>>8)return'';words[i>>2]|=j<<((3-i)%4)*8;}
+  words[words.length]=(bitLen/max)|0;words[words.length]=bitLen;
+  for(let j=0;j<words.length;){const w=words.slice(j,j+=16),old=hash;hash=hash.slice(0,8);
+    for(let i=0;i<64;i++){const w15=w[i-15],w2=w[i-2],a=hash[0],e=hash[4];
+      const t1=hash[7]+(rr(e,6)^rr(e,11)^rr(e,25))+((e&hash[5])^((~e)&hash[6]))+k[i]+(w[i]=(i<16)?w[i]:(w[i-16]+(rr(w15,7)^rr(w15,18)^(w15>>>3))+w[i-7]+(rr(w2,17)^rr(w2,19)^(w2>>>10)))|0);
+      const t2=(rr(a,2)^rr(a,13)^rr(a,22))+((a&hash[1])^(a&hash[2])^(hash[1]&hash[2]));
+      hash=[(t1+t2)|0].concat(hash);hash[4]=(hash[4]+t1)|0;}
+    for(let i=0;i<8;i++)hash[i]=(hash[i]+old[i])|0;}
+  for(let i=0;i<8;i++)for(let j=3;j+1;j--){const b=(hash[i]>>(j*8))&255;result+=((b<16)?'0':'')+b.toString(16);}
+  return result;
+}
+function sha256s(s){return sha256(unescape(encodeURIComponent(s)));}
+function hexToBytes(h){const b=[];for(let i=0;i<h.length;i+=2)b.push(parseInt(h.substr(i,2),16));return b;}
+function strToBytes(str){const s=unescape(encodeURIComponent(str)),b=new Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return b;}
+function bytesToStr(b){let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode.apply(null,b.slice(i,i+8192));return decodeURIComponent(escape(s));}
+function b64e(bytes){let s='';for(let i=0;i<bytes.length;i+=8192)s+=String.fromCharCode.apply(null,bytes.slice(i,i+8192));return btoa(s);}
+function encrypt(obj){const data=strToBytes(JSON.stringify(obj)),out=new Array(data.length);let block=null;for(let i=0;i<data.length;i++){if(i%32===0)block=hexToBytes(sha256(SALT+':'+(i/32)));out[i]=data[i]^block[i%32];}return'PHEX1.'+b64e(out);}
+function decrypt(str){if(!str||typeof str!=='string'||str.indexOf('PHEX1.')!==0)return null;try{const s=atob(str.slice(6)),bytes=new Array(s.length);for(let i=0;i<s.length;i++)bytes[i]=s.charCodeAt(i);const out=new Array(bytes.length);let block=null;for(let i=0;i<bytes.length;i++){if(i%32===0)block=hexToBytes(sha256(SALT+':'+(i/32)));out[i]=bytes[i]^block[i%32];}return JSON.parse(bytesToStr(out));}catch(e){return null;}}
+const LS_KEY='_phx_v4';let STORAGE_OK=true;
+function saveStore(st){try{localStorage.setItem(LS_KEY,encrypt(st));}catch(e){STORAGE_OK=false;}}
+function loadStore(){try{const raw=localStorage.getItem(LS_KEY);if(!raw)return{v:1,users:{}};const st=decrypt(raw);if(!st||st.v!==1)return{v:1,users:{}};return st;}catch(e){STORAGE_OK=false;return{v:1,users:{}};}}
+let store=loadStore();
+
+/* ================================================================
+   3. ГЕНЕРАТОРЫ СЛУЧАЙНЫХ ЧИСЕЛ
+   ================================================================ */
+function cyrb53(str,seed){seed=seed||0;let h1=0xdeadbeef^seed,h2=0x41c6ce57^seed;for(let i=0,ch;i<str.length;i++){ch=str.charCodeAt(i);h1=Math.imul(h1^ch,2654435761);h2=Math.imul(h2^ch,1597334677);}h1=Math.imul(h1^(h1>>>16),2246822507);h1^=Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507);h2^=Math.imul(h1^(h1>>>13),3266489909);return 4294967296*(2097151&h2)+(h1>>>0);}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function makeR(seed){const f=mulberry32(seed);return{next:f,int:function(a,b){return a+Math.floor(f()*(b-a+1));},pick:function(arr){return arr[Math.floor(f()*arr.length)];},shuffle:function(arr){const a=arr.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(f()*(i+1));const tmp=a[i];a[i]=a[j];a[j]=tmp;}return a;}};}
+function fmtN(x){return String(Math.round(x*100)/100).replace('.',',');}
+
+/* ================================================================
+   4. SVG-ГРАФИКИ
+   ================================================================ */
+function niceStep(mx){if(mx<=0)return 1;const raw=mx/5,p=Math.pow(10,Math.floor(Math.log10(raw))),n=raw/p;return(n<1.5?1:n<3.5?2:n<7.5?5:10)*p;}
+function mkPlot(o){
+  const W=460,H=300,L=54,R=16,T=18,B=46,yMin=o.yMin||0;
+  const sx=function(x){return L+(W-L-R)*(x/o.xMax);};
+  const sy=function(y){return H-B-(H-T-B)*((y-yMin)/(o.yMax-yMin));};
+  const stX=niceStep(o.xMax),stY=niceStep(o.yMax-yMin);
+  let grid='',ticks='';
+  for(let k=0;k*stX<=o.xMax+1e-9;k++){const x=k*stX;grid+='<line x1="'+sx(x)+'" y1="'+T+'" x2="'+sx(x)+'" y2="'+(H-B)+'" class="gl"/>';ticks+='<text x="'+sx(x)+'" y="'+(H-B+16)+'" class="tl" text-anchor="middle">'+fmtN(x)+'</text>';}
+  for(let k=Math.ceil((yMin-1e-9)/stY);k*stY<=o.yMax+1e-9;k++){const y=k*stY;grid+='<line x1="'+L+'" y1="'+sy(y)+'" x2="'+(W-R)+'" y2="'+sy(y)+'" class="gl"/>';ticks+='<text x="'+(L-7)+'" y="'+(sy(y)+4)+'" class="tl" text-anchor="end">'+fmtN(y)+'</text>';}
+  const pts=o.pts.map(function(p){return sx(p[0]).toFixed(1)+','+sy(p[1]).toFixed(1);}).join(' ');
+  let dots='';if(o.dots!==false)o.pts.forEach(function(p){dots+='<circle cx="'+sx(p[0])+'" cy="'+sy(p[1])+'" r="3.4" class="pt"/>';});
+  return'<div class="plot-container"><div class="plot-overlay"></div><svg viewBox="0 0 '+W+' '+H+'" class="plot" role="img" aria-label="График"><rect width="'+W+'" height="'+H+'" fill="#ffffff"/>'+grid+'<line x1="'+L+'" y1="'+(H-B)+'" x2="'+(W-R+6)+'" y2="'+(H-B)+'" class="ax"/><line x1="'+L+'" y1="'+(T-4)+'" x2="'+L+'" y2="'+(H-B)+'" class="ax"/><polygon points="'+(W-R+6)+','+(H-B)+' '+(W-R-2)+','+(H-B-4)+' '+(W-R-2)+','+(H-B+4)+'" fill="#0e2a4a"/><polygon points="'+L+','+(T-10)+' '+(L-4)+','+(T-2)+' '+(L+4)+','+(T-2)+'" fill="#0e2a4a"/><polyline points="'+pts+'" class="ln"/>'+dots+ticks+'<text x="'+(W-R)+'" y="'+(H-8)+'" class="axl" text-anchor="end">'+o.xLab+'</text><text x="'+(L+10)+'" y="'+(T+6)+'" class="axl">'+o.yLab+'</text></svg></div>';
+}
+
+/* ================================================================
+   5. БАНК ЗАДАНИЙ
+   ================================================================ */
+function ch(r,q,opts,correct,sol,extra){extra=extra||{};const idx=opts.map(function(o,i){return i;}),sh=r.shuffle(idx);return Object.assign({kind:'choice',q:q,opts:sh.map(function(i){return opts[i];}),a:sh.indexOf(correct),sol:sol},extra);}
+function num(r,q,a,sol,extra){extra=extra||{};return Object.assign({kind:'num',q:q,a:a,tol:(extra.tol!==undefined?extra.tol:Math.max(Math.abs(a)*0.02,0.01)),unit:extra.unit||'',sol:sol},extra);}
+function matchTask(r,prompt,pool,sol){const pairs=r.shuffle(pool).slice(0,4);return{kind:'match',q:prompt,pairs:pairs,rights:r.shuffle(pairs.map(function(p){return p[1];})),sol:sol};}
+function T(topic,gen){return{topic:topic,gen:gen};}
+const BANK={theory:[],test:[],calc:[],match:[],graph:[],pract:[]};
+
+BANK.theory.push(
+T('kin',function(r){return ch(r,'Что изучает кинематика?',['Механическое движение тел без выяснения причин, его вызывающих','Причины движения тел и взаимодействие сил','Превращения энергии при движении тел','Условия равновесия твёрдых тел'],0,'Кинематика описывает, <b>как</b> движется тело, не выясняя, <b>почему</b>. Причины движения изучает динамика.');}),
+T('kin',function(r){return ch(r,'Ускорение тела — это физическая величина, равная…',['быстроте изменения скорости тела','всему изменению скорости за время движения','отношению пройденного пути ко времени','произведению скорости на время движения'],0,'a = Δv/Δt — ускорение равно изменению скорости за единицу времени.');}),
+T('dyn',function(r){return ch(r,'Согласно первому закону Ньютона тело сохраняет состояние покоя или равномерного прямолинейного движения, если…',['на тело не действуют другие тела или их действия скомпенсированы','на тело действует постоянная сила','тело находится в вакууме','скорость тела равна нулю'],0,'Первый закон Ньютона: существуют инерциальные системы отсчёта, в которых тело при отсутствии внешних воздействий сохраняет состояние покоя или равномерного прямолинейного движения.');}),
+T('dyn',function(r){return ch(r,'Сила в механике является мерой…',['взаимодействия тел','энергии тела','скорости тела','инертности тела'],0,'Сила — векторная величина, являющаяся мерой механического взаимодействия тел.');}),
+T('cons',function(r){return ch(r,'Импульс тела определяется формулой…',['p = m·v','p = F·t','p = m·g','p = m·v²/2'],0,'Импульс тела — произведение массы тела на его скорость: p = mv.');}),
+T('cons',function(r){return ch(r,'Полная механическая энергия системы тел сохраняется, если…',['в системе действуют только консервативные силы (нет трения и сопротивления)','система движется равномерно','все тела системы покоятся','на тела действует постоянная внешняя сила'],0,'При отсутствии диссипативных сил сумма кинетической и потенциальной энергии замкнутой системы остаётся постоянной.');}),
+T('osc',function(r){return ch(r,'Период колебаний — это…',['время одного полного колебания','число колебаний в секунду','максимальное отклонение от положения равновесия','расстояние между соседними гребнями волны'],0,'Период T — время одного полного колебания; связан с частотой: ν = 1/T.');}),
+T('osc',function(r){return ch(r,'Длина волны равна…',['расстоянию, которое волна проходит за один период','скорости распространения волны','удвоенной амплитуде колебаний','числу колебаний в единицу времени'],0,'λ = v·T — за один период волна проходит расстояние, равное длине волны.');}),
+T('mol',function(r){return ch(r,'Какое положение <b>НЕ входит</b> в основы молекулярно-кинетической теории?',['частицы вещества движутся упорядоченно по одинаковым траекториям','вещество состоит из отдельных частиц','частицы движутся непрерывно и хаотически','частицы взаимодействуют друг с другом'],0,'МКТ: вещество состоит из частиц; частицы находятся в непрерывном хаотическом движении; частицы взаимодействуют между собой.');}),
+T('mol',function(r){return ch(r,'Абсолютная температура тела пропорциональна…',['средней кинетической энергии хаотического движения частиц','массе тела','объёму тела','скорости перемещения тела в пространстве'],0,'E = (3/2)·k·T — средняя кинетическая энергия поступательного движения молекул пропорциональна абсолютной температуре.');}),
+T('therm',function(r){return ch(r,'Первое начало термодинамики записывается как…',['Q = ΔU + A','Q = A − ΔU','ΔU = Q + A','A = Q·ΔU'],0,'Количество теплоты Q, переданное системе, расходуется на изменение её внутренней энергии ΔU и совершение системой работы A.');}),
+T('therm',function(r){return ch(r,'Изотермическим называется процесс, протекающий при постоянной…',['температуре','давлении','объёме','массе и объёме'],0,'Изотермический процесс: T = const.');}),
+T('el',function(r){return ch(r,'Электрический ток — это…',['упорядоченное движение заряженных частиц','хаотическое движение электронов','перемещение нейтронов в проводнике','движение атомов вдоль цепи'],0,'Ток — упорядоченное движение заряженных частиц.');}),
+T('el',function(r){return ch(r,'По закону Ома для участка цепи сила тока…',['прямо пропорциональна напряжению и обратно пропорциональна сопротивлению','прямо пропорциональна сопротивлению','обратно пропорциональна напряжению','не зависит от напряжения'],0,'I = U/R.');}),
+T('opt',function(r){return ch(r,'По закону отражения света угол отражения…',['равен углу падения','вдвое больше угла падения','всегда меньше угла падения','равен нулю'],0,'Угол отражения равен углу падения.');}),
+T('mag',function(r){return ch(r,'Магнитное поле возникает вокруг…',['проводника с током и движущихся зарядов','любого тела, имеющего массу','неподвижных точечных зарядов','только постоянных магнитов'],0,'Магнитное поле порождается движущимися зарядами.');})
+);
+
+BANK.test.push(
+T('dyn',function(r){return ch(r,'Единица измерения силы в СИ — …',['ньютон','джоуль','ватт','паскаль'],0,'Сила измеряется в ньютонах (Н).');}),
+T('therm',function(r){return ch(r,'Температуру тела измеряют…',['термометром','барометром','амперметром','динамометром'],0,'Термометр — температура.');}),
+T('opt',function(r){return ch(r,'Скорость света в вакууме приблизительно равна…',['300 000 км/с','300 000 м/с','343 м/с','30 км/с'],0,'c ≈ 3·10⁸ м/с = 300 000 км/с.');}),
+T('dyn',function(r){return ch(r,'Ускорение свободного падения на Земле примерно равно…',['9,8 м/с²','9,8 км/с²','6,7 м/с²','98 м/с²'],0,'g ≈ 9,8 м/с².');}),
+T('dyn',function(r){return ch(r,'Вес покоящегося тела, подвешенного на нити, определяется формулой…',['P = m·g','P = m·v','P = F·s','P = ρ·g·V'],0,'Вес неподвижного тела равен силе тяжести: P = mg.');}),
+T('el',function(r){return ch(r,'Единица силы тока в СИ — …',['ампер','вольт','ом','ватт'],0,'Сила тока — амперы (А).');}),
+T('mag',function(r){return ch(r,'Атмосферное давление измеряют…',['барометром','термометром','спидометром','вольтметром'],0,'Барометр — атмосферное давление.');}),
+T('osc',function(r){return ch(r,'Скорость звука в воздухе при 20 °C приблизительно равна…',['343 м/с','343 км/с','3 м/с','30 000 км/с'],0,'Звук в воздухе ≈ 343 м/с.');}),
+T('cons',function(r){return ch(r,'Единица мощности в СИ — …',['ватт','джоуль','ньютон','лошадиная сила'],0,'Мощность — ватт (Вт = Дж/с).');}),
+T('kin',function(r){return ch(r,'Какая из величин является векторной?',['скорость','путь','масса','время'],0,'Скорость — вектор.');}),
+T('mol',function(r){return ch(r,'Абсолютному нулю соответствует температура…',['−273 °C','0 °C','−100 °C','+273 °C'],0,'0 К = −273 °C.');}),
+T('el',function(r){return ch(r,'Работа электрического тока вычисляется по формуле…',['A = U·I·t','A = U/I','A = I²/R','A = U·t/I'],0,'A = UIt.');}),
+T('osc',function(r){return ch(r,'Единица частоты колебаний — …',['герц','секунда','метр','радиан'],0,'Частота измеряется в герцах.');}),
+T('el',function(r){return ch(r,'Амперметр включают в цепь…',['последовательно с потребителем','параллельно потребителю','вместо источника тока','любым способом'],0,'Амперметр включают последовательно.');})
+);
+
+BANK.calc.push(
+T('kin',function(r){var v=r.int(40,120),t=r.int(30,120),s=v*t/60;return num(r,'Автомобиль движется по шоссе со скоростью <b>'+v+' км/ч</b>. Какой путь он пройдёт за <b>'+t+' минут</b>?',s,'<b>1)</b> t = '+t+' мин = '+fmtN(t/60)+' ч.<br><b>2)</b> s = v·t = '+v+' · '+fmtN(t/60)+' = <b>'+fmtN(s)+' км</b>.',{unit:'км'});}),
+T('dyn',function(r){var m=r.int(2,25),a=r.pick([0.5,1,1.5,2,2.5,3,4]),F=m*a;return num(r,'Телу массой <b>'+m+' кг</b> сообщили ускорение <b>'+fmtN(a)+' м/с²</b>. Какова равнодействующая приложенных сил?',F,'F = m·a = '+m+' · '+fmtN(a)+' = <b>'+fmtN(F)+' Н</b>.',{unit:'Н'});}),
+T('kin',function(r){var t=r.int(1,6),h=5*t*t;return num(r,'Тело свободно падает без начальной скорости <b>'+t+' с</b>. На какую высоту оно опустится? (g = 10 м/с²)',h,'h = g·t²/2 = 10 · '+t+'²/2 = <b>'+h+' м</b>.',{unit:'м'});}),
+T('cons',function(r){var m=r.pick([50,100,200,300,500,1200,1500]),v=r.int(2,30),p=m*v;return num(r,'Тело массой <b>'+m+' кг</b> движется со скоростью <b>'+v+' м/с</b>. Найдите импульс тела.',p,'p = m·v = '+m+' · '+v+' = <b>'+p+' кг·м/с</b>.',{unit:'кг·м/с'});}),
+T('cons',function(r){var m=r.int(2,40),v=r.int(2,12),E=m*v*v/2;return num(r,'Тело массой <b>'+m+' кг</b> движется со скоростью <b>'+v+' м/с</b>. Какова его кинетическая энергия?',E,'Eₖ = m·v²/2 = '+m+' · '+v*v+'/2 = <b>'+fmtN(E)+' Дж</b>.',{unit:'Дж'});}),
+T('cons',function(r){var F=r.int(20,400),s=r.int(2,50),A=F*s;return num(r,'Постоянная сила <b>'+F+' Н</b> перемещает тело на <b>'+s+' м</b>. Какова работа силы?',A,'A = F·s = '+F+' · '+s+' = <b>'+A+' Дж</b>.',{unit:'Дж'});}),
+T('cons',function(r){var t=r.int(5,60),A=r.int(4,60)*50,N=A/t;return num(r,'Двигатель совершил работу <b>'+A+' Дж</b> за <b>'+t+' с</b>. Определите мощность двигателя.',N,'N = A/t = '+A+' / '+t+' = <b>'+fmtN(N)+' Вт</b>.',{unit:'Вт'});}),
+T('el',function(r){var I=r.pick([0.5,1,1.5,2,2.5,3]),R=r.int(2,20),U=Math.round(I*R*10)/10;return num(r,'Напряжение на участке цепи <b>'+fmtN(U)+' В</b>, сопротивление <b>'+R+' Ом</b>. Какова сила тока?',I,'I = U/R = '+fmtN(U)+' / '+R+' = <b>'+fmtN(I)+' А</b>.',{unit:'А'});}),
+T('el',function(r){var I=r.pick([0.2,0.4,0.5,0.8,1,1.5,2]),t=r.int(10,120),q=Math.round(I*t*10)/10;return num(r,'По проводнику течёт ток силой <b>'+fmtN(I)+' А</b> в течение <b>'+t+' с</b>. Какой заряд пройдёт через сечение проводника?',q,'q = I·t = '+fmtN(I)+' · '+t+' = <b>'+fmtN(q)+' Кл</b>.',{unit:'Кл'});}),
+T('therm',function(r){var m=r.int(1,8),t1=r.int(10,30),dt=r.int(20,60),t2=t1+dt,Q=4.2*m*dt;return num(r,'Какое количество теплоты нужно, чтобы нагреть <b>'+m+' кг</b> воды от '+t1+' °C до '+t2+' °C? (c = 4200 Дж/(кг·°C))',Math.round(Q*10)/10,'Q = c·m·Δt = 4200 · '+m+' · '+dt+' Дж = <b>'+fmtN(Q)+' кДж</b>.',{unit:'кДж'});}),
+T('therm',function(r){var az=r.pick([1000,2000,4000,5000,8000]),eta=r.pick([40,50,60,75,80]),ap=az*eta/100;return num(r,'Тепловой двигатель получил <b>'+az+' Дж</b> энергии и совершил полезную работу <b>'+ap+' Дж</b>. Каков КПД двигателя?',eta,'η = A_полезн/A_затрач · 100% = '+ap+'/'+az+' · 100% = <b>'+eta+'%</b>.',{unit:'%'});}),
+T('osc',function(r){var L=r.pick([1,2.25,4,6.25]),Tp=2*Math.sqrt(L);return num(r,'Определите период колебаний математического маятника длиной <b>'+fmtN(L)+' м</b>. (g ≈ π² ≈ 10 м/с²)',Tp,'T = 2π·√(L/g) ≈ 2·√L = 2·√'+fmtN(L)+' = <b>'+fmtN(Tp)+' с</b>.',{unit:'с'});})
+);
+
+var MATCH_POOLS={
+M1:{prompt:'Установите соответствие между физической величиной и её единицей в СИ.',pool:[['Скорость','м/с'],['Сила','ньютон'],['Работа','джоуль'],['Мощность','ватт'],['Давление','паскаль'],['Сила тока','ампер'],['Напряжение','вольт'],['Частота','герц']]},
+M2:{prompt:'Установите соответствие между формулой и физической величиной, которую она определяет.',pool:[['F = m·a','сила'],['Eₖ = m·v²/2','кинетическая энергия'],['p = m·v','импульс тела'],['A = F·s','работа'],['N = A/t','мощность'],['F = m·g','сила тяжести']]},
+M3:{prompt:'Установите соответствие между прибором и величиной, которую он измеряет.',pool:[['Термометр','температура'],['Амперметр','сила тока'],['Вольтметр','напряжение'],['Динамометр','сила'],['Барометр','атмосферное давление'],['Секундомер','время'],['Мензурка','объём']]},
+M4:{prompt:'Установите соответствие между физическим законом и формулой.',pool:[['Закон Ома для участка цепи','I = U/R'],['Второй закон Ньютона','F = m·a'],['Закон всемирного тяготения','F = G·m₁·m₂/r²'],['Работа электрического тока','A = U·I·t'],['Закон Гука','F = k·x'],['Количество теплоты при нагревании','Q = c·m·Δt']]},
+M5:{prompt:'Установите соответствие между разделом физики и явлением.',pool:[['Механика','падение яблока с дерева'],['Термодинамика','кипение воды в чайнике'],['Электродинамика','молния во время грозы'],['Оптика','радуга после дождя'],['Акустика','эхо в горах']]},
+M6:{prompt:'Установите соответствие между приставкой и множителем.',pool:[['кило-','10³'],['мега-','10⁶'],['милли-','10⁻³'],['микро-','10⁻⁶'],['санти-','10⁻²']]},
+M7:{prompt:'Установите соответствие между изопроцессом в газе и постоянным параметром.',pool:[['Изохорный','объём V = const'],['Изобарный','давление p = const'],['Изотермический','температура T = const'],['Адиабатный','теплообмен Q = 0']]},
+M8:{prompt:'Установите соответствие между агрегатным состоянием вещества и его свойством.',pool:[['Газ','не сохраняет ни форму, ни объём'],['Жидкость','сохраняет объём, но легко меняет форму'],['Твёрдое тело','сохраняет и форму, и объём'],['Плазма','частично ионизованный газ']]}
+};
+Object.keys(MATCH_POOLS).forEach(function(k){
+  var topic=(k==='M7'||k==='M8')?'mol':(k==='M4'?'dyn':'gen');
+  BANK.match.push(T(topic,function(r){return matchTask(r,MATCH_POOLS[k].prompt,MATCH_POOLS[k].pool,'Правильные соответствия приведены ниже в разборе.');}));
+});
+
+BANK.graph.push(
+T('kin',function(r){var v=r.int(1,4),t1=r.int(4,8),x1=v*t1;var svg=mkPlot({pts:[[0,0],[t1,x1]],xMax:Math.ceil(t1*1.15),yMax:Math.ceil(x1*1.15),xLab:'t, с',yLab:'x, м'});return Object.assign(num(r,'На рисунке показан график зависимости координаты тела от времени. Определите скорость тела.',v,'v = Δx/Δt = '+x1+' / '+t1+' = <b>'+v+' м/с</b>.',{unit:'м/с'}),{svg:svg});}),
+T('kin',function(r){var a=r.int(1,3),t1=r.int(4,8),v1=a*t1;var svg=mkPlot({pts:[[0,0],[t1,v1]],xMax:Math.ceil(t1*1.15),yMax:Math.ceil(v1*1.15),xLab:'t, с',yLab:'v, м/с'});return Object.assign(num(r,'По графику зависимости скорости от времени определите ускорение тела.',a,'a = Δv/Δt = '+v1+' / '+t1+' = <b>'+a+' м/с²</b>.',{unit:'м/с²'}),{svg:svg});}),
+T('kin',function(r){var v1=r.int(2,5),d1=r.int(2,4),v2=r.int(1,4),d2=r.int(2,4),s=v1*d1+v2*d2;var svg=mkPlot({pts:[[0,v1],[d1,v1],[d1,v2],[d1+d2,v2]],xMax:Math.ceil((d1+d2)*1.15),yMax:Math.max(v1,v2)+2,xLab:'t, с',yLab:'v, м/с'});return Object.assign(num(r,'Определите путь, пройденный телом за всё время движения.',s,'s = '+v1+'·'+d1+' + '+v2+'·'+d2+' = <b>'+s+' м</b>.',{unit:'м'}),{svg:svg});}),
+T('dyn',function(r){var k=r.pick([50,100,200,400]),x1=r.pick([0.1,0.2,0.3,0.4]),F1=k*x1;var svg=mkPlot({pts:[[0,0],[x1,F1]],xMax:0.5,yMax:Math.ceil(F1*1.25),xLab:'x, м',yLab:'F, Н'});return Object.assign(num(r,'Определите жёсткость пружины.',k,'k = F/x = '+fmtN(F1)+' / '+x1+' = <b>'+k+' Н/м</b>.',{unit:'Н/м'}),{svg:svg});}),
+T('osc',function(r){var A=r.pick([2,4,5,10]),Tp=r.pick([2,4]),pts=[];for(var t=0;t<=2.5*Tp;t+=2.5*Tp/90)pts.push([t,A*Math.sin(2*Math.PI*t/Tp)]);var svg=mkPlot({pts:pts,xMax:2.5*Tp,yMax:A*1.35,yMin:-A*1.35,xLab:'t, с',yLab:'x, см',dots:false});return Object.assign(num(r,'Определите период колебаний.',Tp,'Период — время одного полного колебания: <b>'+Tp+' с</b>.',{unit:'с'}),{svg:svg});}),
+T('el',function(r){var R=r.pick([5,10,20]),pts=[[0,0],[2,2/R],[4,4/R],[6,6/R],[8,8/R],[10,10/R]];var svg=mkPlot({pts:pts,xMax:11,yMax:Math.ceil(10/R*1.25*20)/20,xLab:'U, В',yLab:'I, А'});return Object.assign(num(r,'Определите сопротивление проводника.',R,'R = U/I = 8 / '+fmtN(8/R)+' = <b>'+R+' Ом</b>.',{unit:'Ом'}),{svg:svg});}),
+T('therm',function(r){var mode=r.pick(['melt','boil']),svg,q,opts,correct,sol;if(mode==='melt'){svg=mkPlot({pts:[[0,-20],[2,0],[5,0],[7,40]],xMax:8,yMax:48,yMin:-25,xLab:'t, мин',yLab:'T, °C'});q='Какому процессу соответствует горизонтальный участок?';opts=['плавление льда','нагревание льда','кипение воды','охлаждение воды'];correct=0;sol='Горизонтальный участок при 0 °C — плавление.';}else{svg=mkPlot({pts:[[0,20],[2,100],[5,100]],xMax:6,yMax:115,xLab:'t, мин',yLab:'T, °C'});q='Какому процессу соответствует горизонтальный участок?';opts=['кипение воды','нагревание воды','плавление льда','конденсация пара'];correct=0;sol='Горизонтальный участок при 100 °C — кипение.';}return Object.assign(ch(r,q,opts,correct,sol),{svg:svg});}),
+T('osc',function(r){var A=r.pick([2,3,4,5,6]),pts=[],Tp2=r.pick([2,4]);for(var t=0;t<=2*Tp2;t+=2*Tp2/80)pts.push([t,A*Math.sin(2*Math.PI*t/Tp2)]);var svg=mkPlot({pts:pts,xMax:2*Tp2,yMax:A+2,yMin:-(A+2),xLab:'t, с',yLab:'x, см',dots:false});return Object.assign(num(r,'Определите амплитуду колебаний.',A,'Амплитуда A = <b>'+A+' см</b>.',{unit:'см'}),{svg:svg});})
+);
+
+BANK.pract.push(
+T('el',function(r){var P=r.pick([1,1.5,2,2.5]),H=r.int(10,40),tar=r.pick([3,4,5,6]),cost=P*H*tar;return num(r,'Электрочайник мощностью <b>'+fmtN(P)+' кВт</b> проработал <b>'+H+' ч</b>. Тариф <b>'+tar+' ₽ за кВт·ч</b>. Сколько придётся заплатить?',cost,'E = '+fmtN(P)+' · '+H+' = '+fmtN(P*H)+' кВт·ч; '+fmtN(P*H)+' · '+tar+' = <b>'+fmtN(cost)+' ₽</b>.',{unit:'₽'});}),
+T('dyn',function(r){var combos=[[0.6,0.2],[0.4,0.2],[0.8,0.2],[0.6,0.3],[0.9,0.3]],c=r.pick(combos),m1=r.int(2,20),m2=m1*c[0]/c[1];return num(r,'Груз массой <b>'+m1+' кг</b> на плече <b>'+fmtN(c[0])+' м</b>. Какая масса на плече <b>'+fmtN(c[1])+' м</b> уравновесит рычаг?',m2,'m₂ = m₁·l₁/l₂ = '+m1+' · '+fmtN(c[0])+' / '+fmtN(c[1])+' = <b>'+fmtN(m2)+' кг</b>.',{unit:'кг'});}),
+T('osc',function(r){var t=r.pick([2,3,4,5,6]),d=170*t;return num(r,'Эхо через <b>'+t+' с</b>. Скорость звука 340 м/с. Расстояние до препятствия?',d,'L = v·t/2 = 340·'+t+'/2 = <b>'+d+' м</b>.',{unit:'м'});}),
+T('dyn',function(r){var m=r.int(20,120),S2=r.pick([0.2,0.25,0.4,0.5]),p=m*10/S2;return num(r,'Ящик массой <b>'+m+' кг</b> на площади <b>'+fmtN(S2)+' м²</b>. Давление на пол? (g = 10 м/с²)',p,'p = m·g/S = '+m+'·10/'+fmtN(S2)+' = <b>'+fmtN(p)+' Па</b>.',{unit:'Па'});}),
+T('therm',function(r){var t1=r.int(10,30),t2=t1+2*r.int(10,30),tf=(t1+t2)/2;return num(r,'Смешали равные массы воды при '+t1+' °C и '+t2+' °C. Установившаяся температура?',tf,'t = (t₁ + t₂)/2 = <b>'+fmtN(tf)+' °C</b>.',{unit:'°C'});}),
+T('dyn',function(r){return ch(r,'Какой выигрыш в силе даёт <b>неподвижный</b> блок?',['Не даёт выигрыша — только меняет направление силы','Даёт выигрыш в 2 раза','Даёт выигрыш в 4 раза','Даёт проигрыш в 2 раза'],0,'Неподвижный блок лишь меняет направление приложенной силы.');}),
+T('therm',function(r){var m=r.pick([1,2,3]),Q=336*m;return num(r,'Сколько теплоты нужно, чтобы нагреть <b>'+m+' кг</b> воды от 20 °C до 100 °C? (c = 4200 Дж/(кг·°C))',Q,'Q = 4200 · '+m+' · 80 = <b>'+Q+' кДж</b>.',{unit:'кДж'});}),
+T('el',function(r){var U=r.pick([120,220,240]);return ch(r,'Две одинаковые лампы последовательно, сеть <b>'+U+' В</b>. Напряжение на каждой лампе равно…',[fmtN(U/2)+' В',U+' В',fmtN(U*2)+' В',fmtN(U/4)+' В'],0,'U₁ = U₂ = U/2 = '+fmtN(U/2)+' В.');}),
+T('opt',function(r){var a=r.pick([20,30,40,45]);return num(r,'Угол падения луча на плоское зеркало равен <b>'+a+'°</b>. Угол между падающим и отражённым лучами?',2*a,'Угол равен '+a+'° + '+a+'° = <b>'+2*a+'°</b>.',{unit:'°'});}),
+T('kin',function(r){var combos=[[30,60],[60,40],[20,30],[40,60],[60,90]],c=r.pick(combos),va=2*c[0]*c[1]/(c[0]+c[1]);return num(r,'Половину пути автомобиль проехал со скоростью <b>'+c[0]+' км/ч</b>, вторую — <b>'+c[1]+' км/ч</b>. Средняя скорость?',va,'v_ср = 2·v₁·v₂/(v₁+v₂) = <b>'+fmtN(va)+' км/ч</b>.',{unit:'км/ч'});})
+);
+
+/* ================================================================
+   6. ВАРИАНТЫ
+   ================================================================ */
+var VARIANTS=[{title:'Кинематика',pref:['kin']},{title:'Динамика',pref:['dyn','kin']},{title:'Законы сохранения',pref:['cons','dyn']},{title:'Колебания и волны',pref:['osc']},{title:'МКТ и газы',pref:['mol']},{title:'Термодинамика',pref:['therm','mol']},{title:'Электричество',pref:['el']},{title:'Магнетизм и оптика',pref:['mag','opt']},{title:'Механика + тепловые явления',pref:['kin','dyn','cons','therm']},{title:'Итоговый смешанный',pref:null}];
+var QUOTA={theory:6,test:4,calc:7,match:4,graph:5,pract:4};
+var TOTAL=30;
+var TYPES={theory:{name:'Теоретический вопрос',short:'Теория',cls:'t-theory'},test:{name:'Тестовое задание',short:'Тест',cls:'t-test'},calc:{name:'Расчётная задача',short:'Расчёт',cls:'t-calc'},match:{name:'Задание на соответствие',short:'Соответствие',cls:'t-match'},graph:{name:'Работа с графиком',short:'График',cls:'t-graph'},pract:{name:'Практическая задача',short:'Практика',cls:'t-pract'}};
+var TOPICS={kin:'Кинематика',dyn:'Динамика',cons:'Законы сохранения',osc:'Колебания и волны',mol:'МКТ и газы',therm:'Термодинамика',el:'Электричество',mag:'Магнетизм',opt:'Оптика',gen:'Общий курс'};
+
+function sampleType(type,count,pref,rng){var pool=BANK[type];var prefPool=pref?pool.filter(function(t){return pref.indexOf(t.topic)>=0;}):[];var rest=pref?pool.filter(function(t){return pref.indexOf(t.topic)<0;}):pool;return rng.shuffle(prefPool).concat(rng.shuffle(rest)).slice(0,count).map(function(t){var task=t.gen(rng);task.ttype=type;task.topic=t.topic;return task;});}
+function genVariant(vNum,seed){var rng=makeR(seed),V=VARIANTS[vNum-1],tasks=[];Object.keys(QUOTA).forEach(function(k){tasks.push.apply(tasks,sampleType(k,QUOTA[k],V.pref,rng));});return rng.shuffle(tasks);}
+
+/* ================================================================
+   7. UI
+   ================================================================ */
+var TICONS={info:'ℹ️',success:'✅',warn:'⚠️',error:'⛔'};
+function toast(msg,type,dur){type=type||'info';dur=dur||4200;try{var el=$('<div class="toast t-'+type+'"><span>'+TICONS[type]+'</span><div>'+msg+'</div></div>');$('#toasts').append(el);requestAnimationFrame(function(){el.addClass('in');});setTimeout(function(){el.addClass('out');setTimeout(function(){el.remove();},350);},dur);}catch(e){}}
+window.addEventListener('error',function(e){toast('Ошибка скрипта: '+e.message,'error',7000);});
+function showScreen(id){$('.screen').removeClass('active');$('#'+id).addClass('active');window.scrollTo({top:0,behavior:'smooth'});}
+function openModal(inner){$('#modal-root').empty().append('<div class="m-overlay"><div class="m-card">'+inner+'</div></div>');$('#modal-root .m-overlay').on('click',function(e){if(e.target===this)closeModal();});$('#modal-root [data-close]').on('click',closeModal);}
+function closeModal(){$('#modal-root').empty();}
+(function initTooltip(){var tt=document.getElementById('tooltip');$(document).on('mouseover','[data-tip]',function(){var r=this.getBoundingClientRect();tt.textContent=this.dataset.tip;tt.style.opacity='1';var w=tt.offsetWidth,h=tt.offsetHeight;var x=Math.min(Math.max(8,r.left+r.width/2-w/2),window.innerWidth-w-8);var y=r.top-h-9;if(y<6)y=r.bottom+9;tt.style.left=x+'px';tt.style.top=y+'px';});$(document).on('mouseout','[data-tip]',function(){tt.style.opacity='0';});})();
+function toggleFullscreen(){if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(function(err){toast('Не удалось перейти в полноэкранный режим','error');});}else{document.exitFullscreen();}}
+
+/* ================================================================
+   8. ИДЕНТИФИКАЦИЯ И ПОПЫТКИ
+   ================================================================ */
+var SPEC_RE=/^[A-ZА-ЯЁ]{1,3}-\d{1,3}$/i;
+function cleanSpec(v){return String(v||'').toUpperCase().replace(/\s+/g,'').replace(/[–—−‐]/g,'-').trim();}
+function normStr(s){return String(s||'').toUpperCase().replace(/Ё/g,'Е').replace(/\s+/g,' ').trim();}
+function identify(){var n=normStr($('#f-fio').val()),sp=cleanSpec($('#f-spec').val());return{n:n,sp:sp,id:sha256s(n+'\u00A7'+sp+':ID').slice(0,18)};}
+function userRecord(uid){return store.users[uid]||null;}
+function sigFor(rec,uid){return sha256s(rec.ts+'|'+rec.score+'|'+rec.correct+'|'+rec.timeSec+'|'+uid+'|'+SALT);}
+function validateLogin(){
+  var ok=true,firstBad=null;
+  var fio=$('#f-fio').val().trim(),spec=cleanSpec($('#f-spec').val());
+  var e1=$('#err-fio'),e2=$('#err-spec'),e3=$('#err-agree');
+  e1.removeClass('show');e2.removeClass('show');e3.removeClass('show');
+  $('#f-fio').removeClass('err');$('#f-spec').removeClass('err');
+  if(!/^[А-ЯЁа-яёA-Za-z][А-ЯЁа-яёA-Za-z\- ]{4,}$/.test(fio)||fio.split(/\s+/).length<2){e1.text('Введите ФИО полностью, буквами (минимум фамилия и имя).').addClass('show');$('#f-fio').addClass('err');if(!firstBad)firstBad='#f-fio';ok=false;}
+  if(!SPEC_RE.test(spec)){e2.text('Укажите код в формате С-26: 1–3 буквы, дефис, 1–3 цифры (например: С-26, ИС-26, М-1).').addClass('show');$('#f-spec').addClass('err');if(!firstBad)firstBad='#f-spec';ok=false;}
+  if(!$('#f-agree').prop('checked')){e3.text('Необходимо подтвердить ограничение в 2 попытки.').addClass('show');if(!firstBad)firstBad='#f-agree';ok=false;}
+  if(firstBad)$(firstBad).focus();
+  return ok;
+}
+function refreshAttemptsInfo(){
+  var fio=$('#f-fio').val().trim(),spec=cleanSpec($('#f-spec').val());
+  var box=$('#attempts-info'),hist=$('#history-box').empty();
+  if(fio.length<5||!SPEC_RE.test(spec)){box.html('Заполните ФИО и код специальности/профессии в формате <b>С-26</b> — система проверит ваши попытки.');return;}
+  var u=identify();var rec=userRecord(u.id);
+  if(!rec||!rec.att||rec.att.length===0){box.innerHTML='👋 Студент не найден в журнале. Доступно попыток: <b>2 из 2</b>. Удачи!';return;}
+  var left=Math.max(0,2-rec.att.length);
+  box.innerHTML='📋 <b>'+u.n+'</b> (гр. '+u.sp+') — в журнале попыток: <b>'+rec.att.length+'</b>. Осталось: <b>'+left+' из 2</b>.';
+  rec.att.forEach(function(r,i){hist.append('<div class="hrow"><span>Попытка '+(i+1)+' · '+r.dateStr+' · «'+r.vTitle+'»</span><b>'+r.score+'% · '+(r.grade||'—')+'</b></div>');});
+}
+
+/* ================================================================
+   9. ЛОГИКА ТЕСТА
+   ================================================================ */
+var S={active:false};
+var TIME_LIMIT=30*60;
+var RING_C=2*Math.PI*17;
+$('#ring-fg').attr('stroke-dasharray',RING_C);
+function fmtTime(sec){sec=Math.max(0,sec);var m=Math.floor(sec/60),s=sec%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+function isAnswered(a){return!(a===null||a===''||(Array.isArray(a)&&a.some(function(x){return!x;})));}
+function answeredCount(){return S.answers.filter(isAnswered).length;}
+
+function startTest(){
+  if(S.active){toast('Тест уже запущен','warn');return;}
+  if(!validateLogin()){toast('Проверьте выделенные поля формы','error');return;}
+  var u=identify();
+  if(!STORAGE_OK){toast('Хранилище браузера недоступно — результаты не будут сохранены','warn');}
+  var rec=userRecord(u.id);
+  if(rec&&rec.att.length>=2){
+    toast('Лимит попыток исчерпан: 2 из 2 использованы','error');
+    openModal('<h3>Попытки исчерпаны</h3><p>Для студента <b>'+u.n+'</b> (гр. '+u.sp+') уже использованы 2 попытки.</p><div class="m-actions"><button class="btn" data-close>Понятно</button><button class="btn ghost" id="m-last">Последний результат</button></div>');
+    $('#m-last').on('click',function(){closeModal();var last=rec.att[rec.att.length-1];if(last&&last.sig===sigFor(last,u.id))renderResults(last,true);else toast('Данные последней попытки повреждены','error');});
+    return;
+  }
+  var btn=$('#btn-start');btn.prop('disabled',true).text('Генерируем вариант…');
+  setTimeout(function(){
+    try{
+      var vNum=1+Math.floor(Math.random()*10);
+      var seed=cyrb53('VAR'+vNum+'|'+u.id+'|'+Date.now());
+      S.user=u;S.vNum=vNum;S.tasks=genVariant(vNum,seed);
+      S.answers=new Array(TOTAL).fill(null);S.cur=0;
+      S.start=Date.now();S.left=TIME_LIMIT;S.w5=false;S.w1=false;
+      S.active=true;S.attemptNo=(rec?rec.att.length:0)+1;
+      try{sessionStorage.setItem('phx_token',String(Math.random()).slice(2));S.token=sessionStorage.getItem('phx_token');}catch(e){S.token=null;}
+      $('#variant-badge').text('ВАРИАНТ № '+vNum+' · '+VARIANTS[vNum-1].title);
+      $('#user-line').text(u.n+' · гр. '+u.sp);
+      $('#timer-box').removeClass('danger');
+      buildNav();renderTask(0);showScreen('screen-test');
+      setTimeout(function(){if(!document.fullscreenElement){toast('💡 Нажмите ⛶ для перехода в полноэкранный режим','info',4000);}},800);
+      if(S.attemptNo===2)toast('⚠️ Внимание: это ваша последняя (вторая) попытка!','warn',5200);
+      toast('Вариант № '+vNum+' «'+VARIANTS[vNum-1].title+'» сгенерирован. Удачи!','success');
+      if(S.timer)clearInterval(S.timer);
+      S.timer=setInterval(tick,1000);tick();
+      btn.prop('disabled',false).html('Начать тестирование →');
+    }catch(err){console.error('Ошибка генерации:',err);toast('Не удалось сгенерировать вариант: '+err.message,'error',7000);S.active=false;btn.prop('disabled',false).html('Начать тестирование →');}
+  },650);
+}
+function tick(){
+  if(!S.active)return;
+  S.left=TIME_LIMIT-Math.floor((Date.now()-S.start)/1000);
+  $('#timer-text').text(fmtTime(S.left));
+  $('#ring-fg').css('stroke-dashoffset',String(RING_C*(1-S.left/TIME_LIMIT)));
+  if(S.left<=300&&!S.w5){S.w5=true;toast('Осталось 5 минут — следите за временем','warn');}
+  if(S.left<=60&&!S.w1){S.w1=true;$('#timer-box').addClass('danger');toast('Осталась 1 минута!','error');}
+  if(S.left<=0){toast('Время вышло — работа сдана автоматически','warn');finishTest(true);}
+}
+function buildNav(){var g=$('#nav-grid').empty();for(var i=0;i<TOTAL;i++)g.append('<button type="button" class="chip" data-i="'+i+'">'+(i+1)+'</button>');}
+function refreshNav(){
+  $('#nav-grid .chip').each(function(i,el){el.classList.remove('done','cur');if(isAnswered(S.answers[i]))el.classList.add('done');if(i===S.cur)el.classList.add('cur');el.dataset.tip='Задание '+(i+1)+' из '+TOTAL+' — '+TYPES[S.tasks[i].ttype].short+' · '+(isAnswered(S.answers[i])?'есть ответ':'нет ответа');});
+  var done=answeredCount();$('#side-fill').css('width',(done/TOTAL*100)+'%');$('#side-text').text('Отвечено: '+done+' из '+TOTAL);$('#progress-text').text('Задание '+(S.cur+1)+' / '+TOTAL+' · отвечено '+done);
+}
+function renderTask(i){
+  S.cur=i;var t=S.tasks[i],L=['А','Б','В','Г','Д'];var body='';
+  if(t.kind==='choice'){body='<div class="opts">'+t.opts.map(function(o,k){return'<div class="opt'+(S.answers[i]===k?' sel':'')+'" data-k="'+k+'" data-tip="Нажмите, чтобы выбрать ответ"><span class="ltr">'+L[k]+'</span><span>'+o+'</span></div>';}).join('')+'</div>';}
+  else if(t.kind==='num'){body='<div class="num-row"><label>Ответ: <input type="text" inputmode="decimal" class="num-inp" data-tip="Числовой ответ. Дробную часть можно писать через запятую или точку." value="'+(S.answers[i]===null?'':S.answers[i])+'"></label>'+(t.unit?'<span style="font-weight:700">'+t.unit+'</span>':'')+'</div>';}
+  else if(t.kind==='match'){var cur=Array.isArray(S.answers[i])?S.answers[i]:t.pairs.map(function(){return'';});body=t.pairs.map(function(p,k){return'<div class="mrow"><div class="mleft">'+p[0]+'</div><select class="msel" data-k="'+k+'"><option value="">— выберите соответствие —</option>'+t.rights.map(function(opt){return'<option value="'+opt+'"'+(cur[k]===opt?' selected':'')+'>'+opt+'</option>';}).join('')+'</select></div>';}).join('');}
+  $('#task-card').html('<div class="tc-head"><span class="tc-num">'+String(i+1).padStart(2,'0')+'</span><span class="badge '+TYPES[t.ttype].cls+'">'+TYPES[t.ttype].name+'</span><span class="tc-topic">'+(TOPICS[t.topic]||TOPICS.gen)+'</span></div><div class="tc-q">'+t.q+'</div>'+(t.svg||'')+body+'<div class="tc-foot"><button class="btn small ghost" id="btn-prev" '+(i===0?'disabled':'')+'>← Назад</button><span id="answered-mark"'+(isAnswered(S.answers[i])?' class="show"':'')+'>✓ ответ записан</span><button class="btn small" id="btn-next" style="margin-left:auto">'+(i===TOTAL-1?'Завершить ✓':'Далее →')+'</button></div>');
+  refreshNav();
+}
+function markAnswered(){var m=$('#answered-mark');isAnswered(S.answers[S.cur])?m.addClass('show'):m.removeClass('show');refreshNav();}
+$(document).on('click','#task-card .opt',function(){var k=+this.dataset.k;$('#task-card .opt').removeClass('sel');$(this).addClass('sel');S.answers[S.cur]=k;markAnswered();});
+$(document).on('input','#task-card .num-inp',function(){S.answers[S.cur]=this.value;markAnswered();});
+$(document).on('change','#task-card .msel',function(){var t=S.tasks[S.cur],arr=t.pairs.map(function(){return'';});$('#task-card .msel').each(function(i,el){arr[+el.dataset.k]=el.value;});S.answers[S.cur]=arr;markAnswered();});
+$(document).on('click','#btn-prev',function(){if(S.cur>0)renderTask(S.cur-1);});
+$(document).on('click','#btn-next',function(){if(S.cur<TOTAL-1)renderTask(S.cur+1);else askFinish(false);});
+$(document).on('click','#nav-grid .chip',function(){renderTask(+this.dataset.i);});
+$('#btn-finish').on('click',function(){askFinish(false);});
+$('#btn-finish-side').on('click',function(){askFinish(false);});
+$('#btn-fullscreen').on('click',toggleFullscreen);
+$('#btn-reset').on('click',function(){openModal('<h3>Сбросить текущий тест?</h3><p>Все ответы будут удалены, задания будут сгенерированы заново. Таймер продолжит идти.</p><div class="m-actions"><button class="btn ghost" data-close>Отмена</button><button class="btn warn" id="m-reset">Сбросить</button></div>');$('#m-reset').on('click',function(){closeModal();var seed=cyrb53('VAR'+S.vNum+'|'+S.user.id+'|'+Date.now());S.tasks=genVariant(S.vNum,seed);S.answers=new Array(TOTAL).fill(null);renderTask(0);toast('Задания сгенерированы заново','info');});});
+window.addEventListener('beforeunload',function(e){if(S.active){e.preventDefault();e.returnValue='';}});
+
+/* ================================================================
+   10. ПРОВЕРКА, ОЦЕНКА И СОХРАНЕНИЕ
+   ================================================================ */
+function askFinish(auto){
+  if(!S.active)return;var left=TOTAL-answeredCount();
+  if(auto||left===0){finishTest(auto);return;}
+  openModal('<h3>Завершить тестирование?</h3><p>Отвечено <b>'+answeredCount()+' из '+TOTAL+'</b>, без ответа — <b>'+left+'</b>.</p><div class="m-actions"><button class="btn ghost" data-close>Вернуться к тесту</button><button class="btn warn" id="m-go">Сдать работу</button></div>');
+  $('#m-go').on('click',function(){closeModal();finishTest(false);});
+}
+function grade(){
+  var items=[],correct=0,perType={};
+  Object.keys(TYPES).forEach(function(k){perType[k]={ok:0,total:0};});
+  S.tasks.forEach(function(t,i){
+    var ans=S.answers[i],ok=false,right='',yours='—';
+    if(t.kind==='choice'){right=t.opts[t.a];if(ans===t.a)ok=true;yours=(ans===null)?'—':t.opts[ans];}
+    else if(t.kind==='num'){right=fmtN(t.a)+(t.unit?' '+t.unit:'');var x=parseFloat(String(ans==null?'':ans).replace(',','.').replace(/\s/g,''));if(!isNaN(x)&&Math.abs(x-t.a)<=t.tol)ok=true;yours=(ans===null||ans==='')?'—':String(ans).replace(/\s/g,'')+(t.unit?' '+t.unit:'');}
+    else if(t.kind==='match'){right=t.pairs.map(function(p){return p[0]+' → '+p[1];}).join('; ');var arr=Array.isArray(ans)?ans:t.pairs.map(function(){return'';});ok=arr.every(function(v,k){return v===t.pairs[k][1];});yours=arr.some(function(v){return!v;})?(arr.every(function(v){return!v;})?'—':arr.map(function(v,k){return t.pairs[k][0]+' → '+(v||'…');}).join('; ')):arr.map(function(v,k){return t.pairs[k][0]+' → '+v;}).join('; ');if(ok)yours=right;t.sol='Правильные соответствия: '+right+'.';}
+    perType[t.ttype].total++;if(ok){perType[t.ttype].ok++;correct++;}
+    items.push({ok:ok,task:t,yours:yours,right:right});
+  });
+  return{correct:correct,perType:perType,items:items};
+}
+function gradeFor(correct){
+  if(correct>=30)return{mark:5,label:'Отлично',cls:'g-exc'};
+  if(correct>=25)return{mark:4,label:'Хорошо',cls:'g-good'};
+  if(correct>=20)return{mark:3,label:'Удовлетворительно',cls:'g-pass'};
+  return{mark:2,label:'Неудовлетворительно',cls:'g-fail'};
+}
+function finishTest(auto){
+  if(!S.active)return;S.active=false;clearInterval(S.timer);
+  try{
+    var timeSec=Math.min(TIME_LIMIT,Math.round((Date.now()-S.start)/1000));
+    var g=grade(),score=Math.round(g.correct/TOTAL*100);
+    var gr=gradeFor(g.correct);
+    var tampered=false;try{if(S.token&&sessionStorage.getItem('phx_token')!==S.token)tampered=true;}catch(e){}
+    var wrong=[];g.items.forEach(function(it,i){if(!it.ok)wrong.push({n:i+1,type:it.task.ttype,topic:it.task.topic,q:it.task.q,svg:it.task.svg||null,yours:it.yours,right:it.right,sol:it.task.sol});});
+    var rec={ts:Date.now(),dateStr:new Date().toLocaleDateString('ru-RU')+' '+new Date().toLocaleTimeString('ru-RU').slice(0,5),name:S.user.n,spec:S.user.sp,vNum:S.vNum,vTitle:VARIANTS[S.vNum-1].title,attemptNo:S.attemptNo,score:score,correct:g.correct,total:TOTAL,grade:gr.mark,gradeLabel:gr.label,timeSec:timeSec,perType:g.perType,wrong:wrong,tampered:tampered,sig:''};
+    rec.sig=sigFor(rec,S.user.id);
+    if(!store.users[S.user.id])store.users[S.user.id]={n:S.user.n,sp:S.user.sp,att:[]};
+    store.users[S.user.id].att.push(rec);saveStore(store);
+    toast(tampered?'Работа сохранена, но целостность сессии нарушена':'Результат сохранён и защищён контрольной суммой','success');
+    renderResults(rec,false);showScreen('screen-results');
+    if(document.fullscreenElement)document.exitFullscreen().catch(function(){});
+  }catch(err){console.error('Ошибка при завершении:',err);toast('Ошибка при сохранении результата: '+err.message,'error',7000);showScreen('screen-login');}
+}
+
+/* ================================================================
+   11. РЕЗУЛЬТАТЫ И ПЕЧАТЬ
+   ================================================================ */
+var ADVICE={theory:'Повторите формулировки законов и определения по конспекту лекций.',calc:'Отработайте алгоритмы расчётных задач: выписывайте «Дано», формулы, переводите единицы в СИ перед подстановкой.',match:'Составьте сводные таблицы «величина — единица — формула — прибор» и повторяйте их карточками.',graph:'Тренируйтесь читать графики: наклон прямой, площадь под графиком, чтение значений с осей.',pract:'Разберите прикладные задачи: КПД, электроэнергия, рычаг и блоки, давление, тепловые расчёты.',test:'Повторите базовые факты курса: единицы СИ, приборы, физические константы.'};
+function buildReco(perType,correct){var arr=[];Object.keys(perType).forEach(function(k){var s=perType[k];if(s.total>0&&s.ok/s.total<0.7)arr.push('<b>'+TYPES[k].short+':</b> '+ADVICE[k]);});if(!arr.length){if(correct>=30)arr.push('Блестящий результат! Поддерживайте форму.');else if(correct>=25)arr.push('Отличный уровень! Точечно повторите лишь задания из списка ошибок ниже.');else arr.push('Все типы заданий выполнены примерно ровно.');}return arr;}
+function renderResults(rec,fromStorage){
+  var gr=gradeFor(rec.correct);
+  var stamp=[gr.label.toUpperCase()+' · '+gr.mark,gr.cls];
+  var criteria='<div class="meta-row"><b>Критерии оценки</b><span>30 верных → 5 · 25–29 → 4 · 20–24 → 3 · &lt;20 → 2</span></div>';
+  var statsHtml='';Object.keys(rec.perType).forEach(function(k){var s=rec.perType[k];if(!s||!s.total)return;statsHtml+='<div class="stat-row"><span>'+TYPES[k].name+'</span><div class="sbar"><div class="sfill" data-w="'+Math.round(s.ok/s.total*100)+'"></div></div><span class="cnt">'+s.ok+'/'+s.total+'</span></div>';});
+  var wrongHtml='';
+  if(rec.wrong&&rec.wrong.length){wrongHtml=rec.wrong.map(function(w){return'<div class="card rev"><div class="rev-head"><span class="tc-num" style="font-size:1.4rem">'+String(w.n).padStart(2,'0')+'</span><span class="badge '+TYPES[w.type].cls+'">'+TYPES[w.type].name+'</span><span class="tc-topic">'+(TOPICS[w.topic]||TOPICS.gen)+'</span></div><div class="rev-q">'+w.q+'</div>'+(w.svg||'')+'<span class="ans-chip ans-bad">Ваш ответ: '+w.yours+'</span><span class="ans-chip ans-ok">Верный ответ: '+w.right+'</span><div class="solution"><b class="sol-l">📘 Решение.</b> '+w.sol+'</div></div>';}).join('');}
+  else{wrongHtml='<div class="ok-line">🎉 Все '+TOTAL+' заданий решены без ошибок — разбор не требуется.</div>';}
+  var okNums=[];if(rec.wrong){var bad={};rec.wrong.forEach(function(w){bad[w.n]=true;});for(var n=1;n<=TOTAL;n++)if(!bad[n])okNums.push(n);}
+  var reco=buildReco(rec.perType,rec.correct).map(function(x){return'<li>'+x+'</li>';}).join('');
+  var tamperNote=rec.tampered?'<div class="meta-row"><b>Целостность сессии</b><span style="color:var(--bad);font-weight:700">⚠ нарушена</span></div>':'';
+  $('#res-content').html('<div class="kicker" style="margin-bottom:.6rem">Протокол результатов · попытка '+rec.attemptNo+' из 2'+(fromStorage?' · просмотр из журнала':'')+'</div><div class="res-grid"><div class="card score-card"><span class="kicker">Итоговый балл</span><div class="score-big">'+rec.score+'<small>%</small></div><div>верных ответов: <b>'+rec.correct+' из '+rec.total+'</b></div><div class="grade-stamp '+stamp[1]+'">'+stamp[0]+'</div></div><div class="card meta-card"><h2 class="sec">Сведения о прохождении</h2><div class="meta-row"><b>Студент</b><span>'+rec.name+'</span></div><div class="meta-row"><b>Специальность / профессия</b><span>'+rec.spec+'</span></div><div class="meta-row"><b>Вариант</b><span>№ '+rec.vNum+' «'+rec.vTitle+'»</span></div><div class="meta-row"><b>Дата и время</b><span>'+rec.dateStr+'</span></div><div class="meta-row"><b>Время прохождения</b><span>'+fmtTime(rec.timeSec)+' из 30:00</span></div>'+criteria+tamperNote+'<div class="meta-row"><b>Код записи</b><span style="font-family:var(--mono);font-size:.78rem">'+rec.sig.slice(0,16)+'…</span></div></div></div><div class="card" style="padding:1.2rem 1.4rem;margin-bottom:1.2rem"><h2 class="sec">Статистика по типам заданий</h2>'+statsHtml+'</div><div class="card reco"><h2 class="sec">Рекомендации по улучшению</h2><ul>'+reco+'</ul></div><h2 class="sec" style="margin:1.4rem 0 .8rem">Ошибки и подробные решения</h2>'+wrongHtml+(okNums.length?'<p style="color:var(--ink2);font-size:.88rem;margin-top:.6rem">✓ Задания без ошибок: № '+okNums.join(', ')+'.</p>':''));
+  setTimeout(function(){$('.sfill').each(function(i,el){el.style.width=el.dataset.w+'%';});},90);
+}
+$('#btn-print').on('click',function(){window.print();});
+$('#btn-pdf').on('click',function(){toast('В диалоге печати выберите «Сохранить как PDF»','info');setTimeout(function(){window.print();},500);});
+$('#btn-home').on('click',function(){refreshAttemptsInfo();showScreen('screen-login');});
+
+/* ================================================================
+   12. ИНИЦИАЛИЗАЦИЯ
+   ================================================================ */
+$(function(){
+  var now=new Date();
+  $('#today').text(now.toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long',year:'numeric'}));
+  setInterval(function(){var d=new Date();$('#clock').text(d.toLocaleTimeString('ru-RU'));},1000);
+  $('#login-form').on('submit',function(e){e.preventDefault();startTest();});
+  $('#f-fio').on('input change',refreshAttemptsInfo);
+  $('#f-spec').on('blur change',function(){var v=cleanSpec(this.value);if(v!==this.value)this.value=v;refreshAttemptsInfo();});
+  $('#f-spec').on('input',refreshAttemptsInfo);
+  refreshAttemptsInfo();
+  document.addEventListener('dragstart',function(e){e.preventDefault();});
+  document.addEventListener('drop',function(e){e.preventDefault();});
+  $('#btn-service').on('click',function(){
+    openModal('<h3>Сервисный доступ</h3><p>Введите код преподавателя для очистки журнала попыток на этом устройстве.</p><div class="field"><input class="inp" id="m-code" type="password" placeholder="Код доступа"></div><div class="m-actions"><button class="btn ghost" data-close>Отмена</button><button class="btn warn" id="m-ok">Очистить журнал</button></div>');
+    $('#m-ok').on('click',function(){if($('#m-code').val()==='FIZ-2026'){store={v:1,users:{}};saveStore(store);refreshAttemptsInfo();closeModal();toast('Журнал попыток очищен','success');}else toast('Неверный код','error');});
+  });
+});
+</script>
+</body>
+</html>
